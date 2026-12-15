@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="EngineeringPMS.Application/EngineeringPMS.Application.csproj" />
+  <Project Path="EngineeringPMS.Domain/EngineeringPMS.Domain.csproj" />
+  <Project Path="EngineeringPMS.Infrastructure/EngineeringPMS.Infrastructure.csproj" />
+  <Project Path="EngineeringPMS.Presentation/EngineeringPMS.Presentation.csproj" Id="7d8155c2-6dbd-490b-9aed-a08957b02286" />
+</Solution>

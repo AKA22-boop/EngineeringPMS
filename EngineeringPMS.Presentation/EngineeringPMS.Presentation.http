@@ -1,0 +1,6 @@
+@EngineeringPMS.Presentation_HostAddress = http://localhost:5240
+
+GET {{EngineeringPMS.Presentation_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
