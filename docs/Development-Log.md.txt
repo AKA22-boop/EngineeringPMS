@@ -1,0 +1,64 @@
+# EngineeringPMS — Development Log
+
+## Project Information
+- **Project Name:** Engineering Project Work Hours Tracking API
+- **Technology:** ASP.NET Core Web API (.NET 10)
+- **Database:** SQL Server + Entity Framework Core
+- **Architecture:** Onion Architecture
+- **Authentication:** JWT
+- **Repository:** Git + GitHub
+- **Current Branch:** main
+
+---
+
+## Development History
+
+### Stage 1 — Solution Setup and Git Initialization
+
+**Status:** Completed
+
+**Tasks:**
+- Created the EngineeringPMS solution.
+- Created the four projects:
+  - EngineeringPMS.Domain
+  - EngineeringPMS.Application
+  - EngineeringPMS.Infrastructure
+  - EngineeringPMS.API
+- Configured project references.
+- Confirmed that all projects target .NET 10.
+- Successfully built the solution.
+- Added the `.gitignore` file.
+- Initialized the local Git repository.
+- Created the GitHub repository and connected the remote.
+
+**Build Result:** Successful (as reported).
+
+**Git Commit:**
+- **Hash:** `7e37c1a`
+- **Message:** `Add project files.`
+- **Branch:** `main`
+- **GitHub Push:** Confirmed by `origin/main`.
+
+---
+
+## Next Stage
+
+### Stage 2 — Application Layer Review
+
+**Status:** Pending
+
+**Tasks:**
+- Review repository interfaces.
+- Verify DTO structure.
+- Confirm Application Layer build.
+- Review code before starting Infrastructure Layer.
+
+---
+
+## Development Rules
+1. Complete one task at a time.
+2. Build and test before moving to the next task.
+3. Review changes before committing.
+4. Create a separate Git commit for each completed stage.
+5. Push every completed commit to GitHub.
+6. Never commit secrets or sensitive configuration.
