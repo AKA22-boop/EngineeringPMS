@@ -1,5 +1,8 @@
 ﻿using EngineeringPMS.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore.SqlServer;
 using System;
 using System.Collections.Generic;
 using System.Reflection.Emit;
@@ -9,10 +12,56 @@ namespace EngineeringPMS.Infrastructure.Data
 {
     public class ApplicationDbContext : DbContext
     {
+        private readonly IConfiguration _configuration;
+
+        public DbSet<User> Users => Set<User>();
+
+        public DbSet<Project> Projects => Set<Project>();
+
+        public DbSet<TimesheetEntry> TimesheetEntries => Set<TimesheetEntry>();
+
+        public ApplicationDbContext(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            if (!optionsBuilder.IsConfigured)
+            {
+                var connectionString = _configuration.GetConnectionString("DefaultConnection");
+                optionsBuilder.UseSqlServer(connectionString);
+            }
+
+      
+        }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            base.OnModelCreating(modelBuilder);
 
+            // User constraints
+            modelBuilder.Entity<User>()
+                .Property(u => u.Username)
+                .HasMaxLength(100);
+
+            modelBuilder.Entity<User>()
+                .HasIndex(u => u.Username)
+                .IsUnique();
+
+            modelBuilder.Entity<User>()
+                .Property(u => u.Email)
+                .HasMaxLength(256);
+
+            modelBuilder.Entity<User>()
+                .HasIndex(u => u.Email)
+                .IsUnique();
+
+            // TimesheetEntry constraints
+            modelBuilder.Entity<TimesheetEntry>()
+                .ToTable(table =>
+                    table.HasCheckConstraint(
+                        "CK_TimesheetEntries_HoursWorked_Positive",
+                        "[HoursWorked] > 0"));
 
             // User - TimesheetEntry (One-to-Many)
             modelBuilder.Entity<TimesheetEntry>()
@@ -25,14 +74,9 @@ namespace EngineeringPMS.Infrastructure.Data
                 .HasOne(t => t.Project)
                 .WithMany(p => p.TimesheetEntries)
                 .HasForeignKey(t => t.ProjectId);
+
         }
-        
 
-        public DbSet<User> Users => Set<User>();
-
-        public DbSet<Project> Projects => Set<Project>();
-
-        public DbSet<TimesheetEntry> TimesheetEntries => Set<TimesheetEntry>();
     }
 }
 

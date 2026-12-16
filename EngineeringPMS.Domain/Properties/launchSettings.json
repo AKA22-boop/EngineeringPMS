@@ -1,0 +1,7 @@
+{
+  "profiles": {
+    "EngineeringPMS.Domain": {
+      "commandName": "Project"
+    }
+  }
+}
