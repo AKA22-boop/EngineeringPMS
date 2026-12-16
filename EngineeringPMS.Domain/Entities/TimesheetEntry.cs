@@ -19,6 +19,13 @@ namespace EngineeringPMS.Domain.Entities
 
         public DateTime LastUpdatedAt { get; set;} = DateTime.UtcNow;
 
+
+
+        // Navigation Properties
+        public User User { get; set; }
+        public Project Project { get; set; }
+
+
         // Foreign Key Properties
         [ForeignKey("User")]
         public int UserId { get; set; }

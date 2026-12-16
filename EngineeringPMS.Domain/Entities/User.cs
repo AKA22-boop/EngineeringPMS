@@ -23,5 +23,8 @@ namespace EngineeringPMS.Domain.Entities
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+        // Navigation Properties
+        public ICollection<TimesheetEntry> TimesheetEntries { get; set; } = new List<TimesheetEntry>();
+
     }
 }

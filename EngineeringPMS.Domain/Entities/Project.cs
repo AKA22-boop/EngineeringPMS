@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EngineeringPMS.Domain.Enum;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -10,14 +11,18 @@ namespace EngineeringPMS.Domain.Entities
 
         public string Name { get; set; } = string.Empty;
 
-        public string Description { get; set; } = string.Empty;
+        public string? Description { get; set; } = string.Empty;
 
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
 
-        public bool Status { get; set; } = true;
+        public ProjectStatus Status { get; set; } = ProjectStatus.Active;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        // Navigation Properties
+
+        public IEnumerable<TimesheetEntry> TimesheetEntries { get; set; } = new List<TimesheetEntry>();
 
     }
 }

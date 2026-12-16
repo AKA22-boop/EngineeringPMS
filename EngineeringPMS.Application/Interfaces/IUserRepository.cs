@@ -3,20 +3,19 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
+
 namespace EngineeringPMS.Application.Interfaces
 {
     public interface IUserRepository
     {
-        Task<User> GetByIdAsync(int userId);
+        Task<User?> GetByIdAsync(int userId);
 
-        Task<User> GetByUserNameAsync(string username);
+        Task<User?> GetByUsernameAsync(string username);
 
-        Task<User> EmailExistsAsync(string email);
+        Task<bool> EmailExistsAsync(string email);
 
-        Task<User> UserNameExistsAsync(string username);
+        Task<bool> UserNameExistsAsync(string username);
 
-        Task<User> AddAsync(User user);
-
-
+        Task<int> AddAsync(User user);
     }
 }
