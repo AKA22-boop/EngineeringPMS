@@ -7,7 +7,7 @@ namespace EngineeringPMS.Application.Interfaces
 {
     public interface IProjectRepository
     {
-        Task<Project> GetByIdAsync(int projectId);
+        Task<Project?> GetByIdAsync(int projectId);
 
         Task<int> AddAsync(Project project);
 
@@ -15,5 +15,6 @@ namespace EngineeringPMS.Application.Interfaces
 
         Task UpdateAsync(Project project);
 
+        
     }
 }

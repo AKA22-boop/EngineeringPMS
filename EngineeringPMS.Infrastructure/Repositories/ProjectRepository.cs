@@ -1,0 +1,47 @@
+﻿using EngineeringPMS.Application.Interfaces;
+using EngineeringPMS.Infrastructure.Data;
+using EngineeringPMS.Domain.Entities;
+using System;
+using System.Collections.Generic;
+using System.Text;
+using Microsoft.EntityFrameworkCore;
+
+namespace EngineeringPMS.Infrastructure.Repositories;
+
+public class ProjectRepository : IProjectRepository
+{
+    private readonly ApplicationDbContext _context;
+
+    public ProjectRepository(ApplicationDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<Project?> GetByIdAsync(int projectId)
+    {
+        return await _context.Projects
+            .FirstOrDefaultAsync(p => p.Id == projectId);
+    }
+
+    public async Task<int> AddAsync(Project project)
+    {
+        await _context.Projects.AddAsync(project);
+        await _context.SaveChangesAsync();
+
+        return project.Id;
+    }
+
+    public async Task<IEnumerable<Project>> GetAllAsync()
+    {
+        return await _context.Projects.ToListAsync();
+    }
+
+    public async Task UpdateAsync(Project project)
+    {
+        _context.Projects.Update(project);
+        await _context.SaveChangesAsync();
+    }
+}
+
+
+
