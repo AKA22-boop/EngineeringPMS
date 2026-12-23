@@ -15,7 +15,7 @@ public class TimesheetEntryRepository : ITimesheetEntryRepository
     {
         _context = context;
     }
-
+    
     public async Task<TimesheetEntry?> GetByIdAsync(int id)
     {
         return await _context.TimesheetEntries
@@ -30,14 +30,24 @@ public class TimesheetEntryRepository : ITimesheetEntryRepository
             .Where(t => t.UserId == userId)
             .ToListAsync();
     }
-
     public async Task<int> AddAsync(TimesheetEntry timesheetEntry)
     {
-        await _context.TimesheetEntries.AddAsync(timesheetEntry);
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.TimesheetEntries.AddAsync(timesheetEntry);
+            await _context.SaveChangesAsync();
 
-        return timesheetEntry.Id;
+            return timesheetEntry.Id;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(
+                ex.GetBaseException().Message);
+
+            throw;
+        }
     }
+
 
     public async Task UpdateAsync(TimesheetEntry timesheetEntry)
     {

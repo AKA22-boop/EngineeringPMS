@@ -51,7 +51,7 @@ namespace EngineeringPMS.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Projects");
+                    b.ToTable("Projects", (string)null);
                 });
 
             modelBuilder.Entity("EngineeringPMS.Domain.Entities.TimesheetEntry", b =>
@@ -89,7 +89,7 @@ namespace EngineeringPMS.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("TimesheetEntries", t =>
+                    b.ToTable("TimesheetEntries", null, t =>
                         {
                             t.HasCheckConstraint("CK_TimesheetEntries_HoursWorked_Positive", "[HoursWorked] > 0");
                         });
@@ -135,7 +135,7 @@ namespace EngineeringPMS.Infrastructure.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("EngineeringPMS.Domain.Entities.TimesheetEntry", b =>

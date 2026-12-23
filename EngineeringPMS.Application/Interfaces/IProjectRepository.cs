@@ -1,4 +1,5 @@
-﻿using EngineeringPMS.Domain.Entities;
+﻿using EngineeringPMS.Application.DTOs;
+using EngineeringPMS.Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -11,7 +12,7 @@ namespace EngineeringPMS.Application.Interfaces
 
         Task<int> AddAsync(Project project);
 
-        Task<IEnumerable<Project>> GetAllAsync();
+        Task<IEnumerable<ALLProject>> GetAllAsync();
 
         Task UpdateAsync(Project project);
         

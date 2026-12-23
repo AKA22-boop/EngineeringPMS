@@ -27,13 +27,13 @@ namespace EngineeringPMS.Infrastructure.Data
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            if (!optionsBuilder.IsConfigured)
+            string? connectionString = _configuration.GetConnectionString("DefaultConnection");
+            if (string.IsNullOrWhiteSpace(connectionString))
             {
-                var connectionString = _configuration.GetConnectionString("DefaultConnection");
-                optionsBuilder.UseSqlServer(connectionString);
+                throw new InvalidOperationException("Connection string 'DefaultConnection' is missing.");
             }
-
-      
+            optionsBuilder.UseSqlServer(connectionString)
+            .LogTo(Console.WriteLine, LogLevel.Information);
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -58,11 +58,8 @@ namespace EngineeringPMS.Infrastructure.Data
 
             // TimesheetEntry constraints
             modelBuilder.Entity<TimesheetEntry>()
-                .ToTable(table =>
-                    table.HasCheckConstraint(
-                        "CK_TimesheetEntries_HoursWorked_Positive",
-                        "[HoursWorked] > 0"));
-
+                  .Property(t => t.HoursWorked)
+                  .HasPrecision(3, 2);
             // User - TimesheetEntry (One-to-Many)
             modelBuilder.Entity<TimesheetEntry>()
                 .HasOne(t => t.User)
@@ -74,10 +71,13 @@ namespace EngineeringPMS.Infrastructure.Data
                 .HasOne(t => t.Project)
                 .WithMany(p => p.TimesheetEntries)
                 .HasForeignKey(t => t.ProjectId);
+         
+
 
         }
 
     }
 }
+
 
 

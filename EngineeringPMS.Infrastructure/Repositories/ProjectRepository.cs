@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using EngineeringPMS.Application.DTOs;
 
 namespace EngineeringPMS.Infrastructure.Repositories;
 
@@ -31,9 +32,17 @@ public class ProjectRepository : IProjectRepository
         return project.Id;
     }
 
-    public async Task<IEnumerable<Project>> GetAllAsync()
+    public async Task<IEnumerable<ALLProject>> GetAllAsync()
     {
-        return await _context.Projects.ToListAsync();
+        return await _context.Projects
+            .Select(p => new ALLProject
+            {
+                Name = p.Name,
+                Description = p.Description,
+                Status = p.Status,
+                CreatedAt = p.CreatedAt
+            })
+            .ToListAsync();
     }
 
     public async Task UpdateAsync(Project project)

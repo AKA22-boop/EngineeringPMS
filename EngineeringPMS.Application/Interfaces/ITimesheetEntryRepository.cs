@@ -13,8 +13,7 @@ namespace EngineeringPMS.Application.Interfaces
         Task< IEnumerable<TimesheetEntry>> GetByUserIdAsync(int userId);
 
         Task<int> AddAsync(TimesheetEntry timesheetEntry);
-
-
+        
         Task UpdateAsync(TimesheetEntry timesheetEntry);
 
         Task<IEnumerable<MonthlyProjectHoursDto>> GetMonthlyProjectHoursAsync(int year, int month);
