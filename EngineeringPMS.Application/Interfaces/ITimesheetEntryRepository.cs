@@ -33,6 +33,9 @@ namespace EngineeringPMS.Application.Interfaces
         TimesheetEntry timesheetEntry,
         decimal dailyLimit);
 
+
+        Task<bool> DeleteAsync(int id);
+
         Task SaveChangesAsync();
 
     }

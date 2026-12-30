@@ -257,4 +257,22 @@ public class TimesheetEntryRepository : ITimesheetEntryRepository
 
 
     }
+
+
+    public async Task<bool> DeleteAsync(int id)
+    {
+        var entry = await _context.TimesheetEntries
+            .FirstOrDefaultAsync(t => t.Id == id);
+
+        if (entry == null)
+        {
+            return false;
+        }
+
+        _context.TimesheetEntries.Remove(entry);
+
+        await _context.SaveChangesAsync();
+
+        return true;
+    }
 }

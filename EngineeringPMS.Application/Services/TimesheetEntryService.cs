@@ -199,6 +199,51 @@ namespace EngineeringPMS.Application.Services
                 }
             };
         }
+
+        public async Task<DeleteTimesheetEntryResult> DeleteAsync(
+    int entryId,
+    int userId,
+    bool isAdmin)
+        {
+            // 1. Retrieve the existing Timesheet Entry.
+            var existingEntry = await _timesheetEntryRepository
+                .GetByIdAsync(entryId);
+
+            if (existingEntry == null)
+            {
+                return new DeleteTimesheetEntryResult
+                {
+                    Status = DeleteTimesheetEntryStatus.NotFound
+                };
+            }
+
+            // 2. Verify ownership.
+            if (!isAdmin && existingEntry.UserId != userId)
+            {
+                return new DeleteTimesheetEntryResult
+                {
+                    Status = DeleteTimesheetEntryStatus.Forbidden
+                };
+            }
+
+            // 3. Delete the Timesheet Entry.
+            var deleted = await _timesheetEntryRepository
+                .DeleteAsync(entryId);
+
+            if (!deleted)
+            {
+                return new DeleteTimesheetEntryResult
+                {
+                    Status = DeleteTimesheetEntryStatus.NotFound
+                };
+            }
+
+            // 4. Return success.
+            return new DeleteTimesheetEntryResult
+            {
+                Status = DeleteTimesheetEntryStatus.Success
+            };
+        }
     }
     
 }

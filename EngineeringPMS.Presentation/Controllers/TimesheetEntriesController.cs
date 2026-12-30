@@ -185,5 +185,38 @@ namespace EngineeringPMS.Presentation.Controllers
             }
         }
 
+        // DELETE: api/TimesheetEntries/{id}
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> DeleteTimesheetEntry(int id)
+        {
+            var userIdClaim = User.FindFirst(
+                System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+            if (!int.TryParse(userIdClaim, out int userId))
+            {
+                return Unauthorized();
+            }
+
+            var result = await _timesheetEntryService.DeleteAsync(
+                id,
+                userId,
+                User.IsInRole("Admin"));
+
+            switch (result.Status)
+            {
+                case DeleteTimesheetEntryStatus.Success:
+                    return NoContent();
+
+                case DeleteTimesheetEntryStatus.NotFound:
+                    return NotFound("Timesheet entry not found.");
+
+                case DeleteTimesheetEntryStatus.Forbidden:
+                    return Forbid();
+
+                default:
+                    return StatusCode(500);
+            }
+        }
+
     }
 }
