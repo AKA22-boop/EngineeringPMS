@@ -24,6 +24,12 @@ public class ProjectRepository : IProjectRepository
             .FirstOrDefaultAsync(p => p.Id == projectId);
     }
 
+    public async Task<Project?> GetByProjectNumberAsync(int projectNumber)
+    {
+        return await _context.Projects
+            .FirstOrDefaultAsync(p => p.ProjectNumber == projectNumber);
+    }
+
     public async Task<int> AddAsync(Project project)
     {
         await _context.Projects.AddAsync(project);
@@ -37,6 +43,7 @@ public class ProjectRepository : IProjectRepository
         return await _context.Projects
             .Select(p => new ALLProject
             {
+                ProjectNumber = p.ProjectNumber,
                 Name = p.Name,
                 Description = p.Description,
                 Status = p.Status,

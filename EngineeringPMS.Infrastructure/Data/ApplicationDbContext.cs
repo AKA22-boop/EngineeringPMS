@@ -55,11 +55,30 @@ namespace EngineeringPMS.Infrastructure.Data
             modelBuilder.Entity<User>()
                 .HasIndex(u => u.Email)
                 .IsUnique();
+            // Project constraints
+            modelBuilder.HasSequence<int>("ProjectNumberSequence")
+                .StartsAt(1001)
+                .IncrementsBy(1);
+           
+            modelBuilder.Entity<Project>()
+                .Property(p => p.ProjectNumber)
+                .HasDefaultValueSql("NEXT VALUE FOR ProjectNumberSequence");
+
+            modelBuilder.Entity<Project>()
+                .HasIndex(p => p.ProjectNumber)
+                .IsUnique();
 
             // TimesheetEntry constraints
             modelBuilder.Entity<TimesheetEntry>()
                   .Property(t => t.HoursWorked)
-                  .HasPrecision(3, 2);
+                  .HasPrecision(4, 2);
+            //
+            modelBuilder.Entity<TimesheetEntry>()
+             .ToTable(t => t.HasCheckConstraint(
+         "CK_TimesheetEntries_HoursWorked_Range",
+         "[HoursWorked] > 0 AND [HoursWorked] <= 12"));
+
+
             // User - TimesheetEntry (One-to-Many)
             modelBuilder.Entity<TimesheetEntry>()
                 .HasOne(t => t.User)
@@ -71,9 +90,7 @@ namespace EngineeringPMS.Infrastructure.Data
                 .HasOne(t => t.Project)
                 .WithMany(p => p.TimesheetEntries)
                 .HasForeignKey(t => t.ProjectId);
-         
-
-
+      
         }
 
     }

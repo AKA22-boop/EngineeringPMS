@@ -22,6 +22,9 @@ namespace EngineeringPMS.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.HasSequence<int>("ProjectNumberSequence")
+                .StartsAt(1001L);
+
             modelBuilder.Entity("EngineeringPMS.Domain.Entities.Project", b =>
                 {
                     b.Property<int>("Id")
@@ -43,6 +46,11 @@ namespace EngineeringPMS.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("ProjectNumber")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValueSql("NEXT VALUE FOR ProjectNumberSequence");
+
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
 
@@ -51,7 +59,10 @@ namespace EngineeringPMS.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Projects", (string)null);
+                    b.HasIndex("ProjectNumber")
+                        .IsUnique();
+
+                    b.ToTable("Projects");
                 });
 
             modelBuilder.Entity("EngineeringPMS.Domain.Entities.TimesheetEntry", b =>
@@ -69,7 +80,8 @@ namespace EngineeringPMS.Infrastructure.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("HoursWorked")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(4, 2)
+                        .HasColumnType("decimal(4,2)");
 
                     b.Property<DateTime>("LastUpdatedAt")
                         .HasColumnType("datetime2");
@@ -89,9 +101,9 @@ namespace EngineeringPMS.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("TimesheetEntries", null, t =>
+                    b.ToTable("TimesheetEntries", t =>
                         {
-                            t.HasCheckConstraint("CK_TimesheetEntries_HoursWorked_Positive", "[HoursWorked] > 0");
+                            t.HasCheckConstraint("CK_TimesheetEntries_HoursWorked_Range", "[HoursWorked] > 0 AND [HoursWorked] <= 12");
                         });
                 });
 
@@ -135,7 +147,7 @@ namespace EngineeringPMS.Infrastructure.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("EngineeringPMS.Domain.Entities.TimesheetEntry", b =>

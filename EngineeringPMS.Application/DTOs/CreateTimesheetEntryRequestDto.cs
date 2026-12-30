@@ -1,21 +1,28 @@
-﻿using System;
+﻿using Azure.Core;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using EngineeringPMS.Application.DTOs;
 using System.Text;
 
 namespace EngineeringPMS.Application.DTOs
 {
     public class CreateTimesheetEntryRequestDto
     {
-        [Required]
-        public string ProjectName { get; set; } = string.Empty;
-        public DateOnly WorkDate { get; set; }
 
-        [Range(0.01, 24)]
+        [Required]
+        public int ProjectNumber { get; set; }
+        [Required]
+        public DateOnly WorkDate { get; set; }
+        [Required]
+        [Range(0.01, 12)]
         public decimal HoursWorked { get; set; }
 
         [MaxLength(500)]
         public string? Description { get; set; }
+
+
+        
 
 
     }

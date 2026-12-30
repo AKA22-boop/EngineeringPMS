@@ -16,4 +16,9 @@
     <ProjectReference Include="..\EngineeringPMS.Domain\EngineeringPMS.Domain.csproj" />
   </ItemGroup>
 
+
+  <ItemGroup>
+    <Folder Include="DTOs\TimesheetEntry\Update\" />
+  </ItemGroup>
+
 </Project>

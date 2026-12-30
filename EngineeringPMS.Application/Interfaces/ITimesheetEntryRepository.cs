@@ -12,11 +12,28 @@ namespace EngineeringPMS.Application.Interfaces
 
         Task< IEnumerable<TimesheetEntry>> GetByUserIdAsync(int userId);
 
-        Task<int> AddAsync(TimesheetEntry timesheetEntry);
-        
-        Task UpdateAsync(TimesheetEntry timesheetEntry);
+        Task AddAsync(TimesheetEntry timesheetEntry);
+
+
+        Task<bool> TryUpdateWithinDailyHoursLimitAsync(
+         int entryId,
+        decimal newHoursWorked,
+        string? newDescription,
+         decimal dailyLimit);
 
         Task<IEnumerable<MonthlyProjectHoursDto>> GetMonthlyProjectHoursAsync(int year, int month);
+
+
+        Task<decimal> GetTotalHoursByUserAndDateAsync(
+        int userId,
+        DateOnly workDate,
+        int? excludeEntryId = null);
+
+        Task<bool> TryAddWithinDailyHoursLimitAsync(
+        TimesheetEntry timesheetEntry,
+        decimal dailyLimit);
+
+        Task SaveChangesAsync();
 
     }
 }

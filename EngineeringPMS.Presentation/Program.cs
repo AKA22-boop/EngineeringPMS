@@ -15,6 +15,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+
 using System.Text;
 
 namespace EngineeringPMS.Presentation
@@ -30,11 +31,32 @@ namespace EngineeringPMS.Presentation
 
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
-          
+            builder.Services.AddSwaggerGen();
+            builder.Services.AddSwaggerGen(options =>
+            {
+                options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    Name = "Authorization",
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    BearerFormat = "JWT",
+                    In = ParameterLocation.Header,
+                    Description = "Enter your JWT token."
+                });
+
+                options.AddSecurityRequirement(document =>
+                    new OpenApiSecurityRequirement
+                    {
+                        [new OpenApiSecuritySchemeReference("Bearer", document)] = new List<string>()
+                    });
+            });
+            
+            // Dependency injection for repositories and services
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
             builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
             builder.Services.AddScoped<ITimesheetEntryRepository, TimesheetEntryRepository>();
+            builder.Services.AddScoped<TimesheetEntryService>();
             //Services for Identity and JWT authentication
             builder.Services.AddScoped<ITokenService, TokenService>();
             builder.Services.AddScoped<IUserService, UserService>();
@@ -60,7 +82,6 @@ namespace EngineeringPMS.Presentation
             {
                 throw new InvalidOperationException("JWT Key is missing.");
             }
-
             builder.Services
                 .AddAuthentication(options =>
                 {
@@ -96,13 +117,12 @@ namespace EngineeringPMS.Presentation
 
             // Build the application
             var app = builder.Build();
-
-
-           // Middleware configuration
-
-            //app.UseSwagger();
-            //app.UseSwaggerUI();
-
+            if (app.Environment.IsDevelopment())
+            {
+                app.UseSwagger();
+                app.UseSwaggerUI();
+            }
+            // Middleware configuration
             app.UseAuthentication();
 
             app.UseAuthorization();

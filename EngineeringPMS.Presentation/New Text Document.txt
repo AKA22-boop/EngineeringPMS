@@ -1,0 +1,76 @@
+ [HttpPost]
+ public async Task<IActionResult> CreateTimesheetEntry( CreateTimesheetEntryRequestDto request)
+ {
+     var userIdClaim = User.FindFirst(
+         System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+     if (!int.TryParse(userIdClaim, out int userId))
+     {
+         return Unauthorized();
+     }
+
+     var project = await _projectRepository
+         .GetByProjectNumberAsync(request.ProjectNumber);
+
+     if (project == null)
+     {
+         return NotFound("Project not found.");
+     }
+
+     if (project.Status != ProjectStatus.Active &&
+         !(User.IsInRole("Admin") && 
+         project.Status == ProjectStatus.Completed))
+     {
+         return BadRequest("Cannot log hours for this project status.");
+     }
+
+     var workDate = request.WorkDate.ToDateTime(TimeOnly.MinValue).Date;
+
+     if (workDate < project.StartDate.Date ||
+         workDate > project.EndDate.Date)
+     {
+         return BadRequest("Work date must be within the project duration.");
+     }
+
+     var totalHours = await _timesheetEntryRepository
+         .GetTotalHoursByUserAndDateAsync(userId, request.WorkDate);
+
+     if (totalHours + request.HoursWorked > 12)
+     {
+         return BadRequest(
+             "Total working hours cannot exceed 12 hours per day.");
+     }
+
+     var timesheetEntry = new TimesheetEntry
+     {
+         UserId = userId,
+         ProjectId = project.Id,
+         WorkDate = request.WorkDate,
+         HoursWorked = request.HoursWorked,
+         Description = request.Description
+     };
+
+     await _timesheetEntryRepository.AddAsync(timesheetEntry);
+
+     await _timesheetEntryRepository.SaveChangesAsync();
+
+     var savedEntry = await _timesheetEntryRepository
+         .GetByIdAsync(timesheetEntry.Id);
+
+     if (savedEntry == null)
+     {
+         return StatusCode(500);
+     }
+     var response = new TimesheetEntryResponseDto
+     {
+         UserName = savedEntry.User.Username,
+         ProjectNumber = savedEntry.Project.ProjectNumber,
+         ProjectName = savedEntry.Project.Name,
+         WorkDate = savedEntry.WorkDate,
+         HoursWorked = savedEntry.HoursWorked,
+         Description = savedEntry.Description
+     };
+
+     return CreatedAtAction(nameof(GetById), new { timesheetEntry.Id }, response);
+
+ }
