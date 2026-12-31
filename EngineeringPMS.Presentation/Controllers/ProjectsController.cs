@@ -1,10 +1,12 @@
-﻿using EngineeringPMS.Application.DTOs;
+﻿using Azure;
+using EngineeringPMS.Application.DTOs;
 using EngineeringPMS.Application.Interfaces;
 using EngineeringPMS.Application.Services;
 using EngineeringPMS.Domain.Entities;
 using EngineeringPMS.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OpenQA.Selenium.Remote;
 
 namespace EngineeringPMS.Presentation.Controllers;
 
@@ -53,10 +55,9 @@ public class ProjectsController : ControllerBase
 
         var projectId = await _projectRepository.AddAsync(project);
 
-        return CreatedAtAction(
-            nameof(GetAllProjects),
-            new { id = projectId },
-            project);
+        return StatusCode(
+    StatusCodes.Status201Created,
+    Response);
 
     }
 
