@@ -45,9 +45,9 @@ namespace EngineeringPMS.Application.Services
             return UpdateProjectStatus.Success;
         }
 
-        public async Task<DeleteProjectStatus> DeleteAsync(int projectId)
+        public async Task<DeleteProjectStatus> DeleteAsync(int projectNumber)
         {
-            return await _projectRepository.DeleteAsync(projectId);
+            return await _projectRepository.DeleteAsync(projectNumber);
         }
     }
 }

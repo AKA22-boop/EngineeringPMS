@@ -66,10 +66,10 @@ public class ProjectRepository : IProjectRepository
 
 
 
-    public async Task<DeleteProjectStatus> DeleteAsync(int projectId)
+    public async Task<DeleteProjectStatus> DeleteAsync(int projectNumber)
     {
         var project = await _context.Projects
-            .FirstOrDefaultAsync(p => p.Id == projectId);
+            .FirstOrDefaultAsync(p => p.ProjectNumber == projectNumber);
 
         if (project == null)
         {
@@ -88,7 +88,6 @@ public class ProjectRepository : IProjectRepository
             when (ex.GetBaseException() is SqlException sqlException
                   && sqlException.Number == 547)
         {
-            // Restore the entity state after the failed deletion.
             _context.Entry(project).State = EntityState.Unchanged;
 
             return DeleteProjectStatus.HasRelatedTimesheetEntries;
