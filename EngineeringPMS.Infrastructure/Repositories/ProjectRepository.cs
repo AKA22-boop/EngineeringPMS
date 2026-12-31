@@ -6,6 +6,8 @@ using System.Collections.Generic;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using EngineeringPMS.Application.DTOs;
+using Microsoft.Data.SqlClient;
+
 
 namespace EngineeringPMS.Infrastructure.Repositories;
 
@@ -38,6 +40,8 @@ public class ProjectRepository : IProjectRepository
         return project.Id;
     }
 
+
+
     public async Task<IEnumerable<ALLProject>> GetAllAsync()
     {
         return await _context.Projects
@@ -57,6 +61,39 @@ public class ProjectRepository : IProjectRepository
         _context.Projects.Update(project);
         await _context.SaveChangesAsync();
     }
+
+
+
+    public async Task<bool> DeleteAsync(int projectId)
+    {
+        var project = await _context.Projects
+            .FirstOrDefaultAsync(p => p.Id == projectId);
+
+        if (project == null)
+        {
+            return false;
+        }
+
+        _context.Projects.Remove(project);
+
+        try
+        {
+            await _context.SaveChangesAsync();
+            return true;
+        }
+        catch (DbUpdateException ex)
+            when (ex.InnerException is SqlException sqlException
+                  && sqlException.Number == 547)
+        {
+            _context.Entry(project).State = EntityState.Unchanged;
+
+            throw new InvalidOperationException(
+                "Cannot delete this project because it has related TimesheetEntries.",
+                ex);
+        }
+    }
+
+
 }
 
 

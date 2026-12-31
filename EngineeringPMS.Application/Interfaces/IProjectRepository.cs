@@ -17,6 +17,8 @@ namespace EngineeringPMS.Application.Interfaces
         Task<IEnumerable<ALLProject>> GetAllAsync();
 
         Task UpdateAsync(Project project);
-        
+
+
+        Task<bool> DeleteAsync(int projectId);
     }
 }

@@ -18,6 +18,7 @@
 
 
   <ItemGroup>
+    <Folder Include="DTOs\Projects\" />
     <Folder Include="DTOs\TimesheetEntry\Update\" />
   </ItemGroup>
 
