@@ -37,34 +37,25 @@ public class ProjectsController : ControllerBase
     //Create
     [Authorize(Policy = "AdminOnly")]
     [HttpPost("Create")]
-    public async Task<(CreateProjectStatus Status, CreateProjectResponseDto? Response)>
-    CreateAsync(CreateProjectRequestDto request)
+    public async Task<IActionResult> CreateProject(
+    CreateProjectRequestDto request)
     {
-        if (request.EndDate < request.StartDate)
+        var result = await _projectService.CreateAsync(request);
+
+        switch (result.Status)
         {
-            return (CreateProjectStatus.InvalidDateRange, null);
+            case CreateProjectStatus.Success:
+                return StatusCode(
+                    StatusCodes.Status201Created,
+                    result.Response);
+
+            case CreateProjectStatus.InvalidDateRange:
+                return BadRequest(
+                    "EndDate must be after or equal to StartDate.");
+
+            default:
+                return StatusCode(500);
         }
-
-        var project = new Project
-        {
-            Name = request.ProjectName,
-            Description = request.Description,
-            StartDate = request.StartDate,
-            EndDate = request.EndDate
-        };
-
-        await _projectRepository.AddAsync(project);
-
-        var response = new CreateProjectResponseDto
-        {
-            ProjectNumber = project.ProjectName,
-            ProjectName = project.Name,
-            Description = project.Description,
-            StartDate = project.StartDate,
-            EndDate = project.EndDate
-        };
-
-        return (CreateProjectStatus.Success, response);
     }
 
     //PUT

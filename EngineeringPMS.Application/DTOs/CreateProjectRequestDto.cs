@@ -10,7 +10,7 @@ namespace EngineeringPMS.Application.DTOs
 
         [Required]
         [MaxLength(200)]
-        public string ProjectName { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
 
         [MaxLength(1000)]
         public string? Description { get; set; }

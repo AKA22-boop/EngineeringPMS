@@ -20,19 +20,20 @@ namespace EngineeringPMS.Application.Services
         {
             _projectRepository = projectRepository;
         }
-        
-        public async Task<CreateProjectResponseDto> CreateAsync(
-    CreateProjectRequestDto request)
+
+        public async Task<(
+    CreateProjectStatus Status,
+    CreateProjectResponseDto? Response)> CreateAsync(
+        CreateProjectRequestDto request)
         {
             if (request.EndDate < request.StartDate)
             {
-                throw new ArgumentException(
-                    "EndDate must be after or equal to StartDate.");
+                return (CreateProjectStatus.InvalidDateRange, null);
             }
 
             var project = new Project
             {
-                Name = request.ProjectName,
+                Name = request.Name,
                 Description = request.Description,
                 StartDate = request.StartDate,
                 EndDate = request.EndDate
@@ -40,14 +41,16 @@ namespace EngineeringPMS.Application.Services
 
             await _projectRepository.AddAsync(project);
 
-            return new CreateProjectResponseDto
+            var response = new CreateProjectResponseDto
             {
-                ProjectNumber = project.ProjectName,
+                ProjectNumber = project.ProjectNumber,
                 ProjectName = project.Name,
                 Description = project.Description,
                 StartDate = project.StartDate,
                 EndDate = project.EndDate
             };
+
+            return (CreateProjectStatus.Success, response);
         }
 
 
