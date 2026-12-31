@@ -24,16 +24,15 @@ public class ProjectsController : ControllerBase
         _projectRepository = projectRepository;
         _projectService = projectService;
     }
-
+    //Get All
     [HttpGet]
     public async Task<IActionResult> GetAllProjects()
     {
         var projects = await _projectRepository.GetAllAsync();
-
         return Ok(projects);
     }
 
-
+    //Create
     [HttpPost]
     public async Task<IActionResult> CreateProject(
     CreateProjectRequestDto request)
@@ -60,7 +59,31 @@ public class ProjectsController : ControllerBase
 
     }
 
+    //PUT
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> UpdateProject(
+    int id,
+    UpdateProjectRequestDto request)
+    {
+        var result = await _projectService.UpdateAsync(id, request);
 
+        switch (result)
+        {
+            case UpdateProjectStatus.Success:
+                return NoContent();
+
+            case UpdateProjectStatus.NotFound:
+                return NotFound();
+
+            case UpdateProjectStatus.InvalidDateRange:
+                return BadRequest("EndDate must be after or equal to StartDate.");
+
+            default:
+                return StatusCode(500);
+        }
+    }
+
+    //Delete
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> DeleteProject(int id)
     {
@@ -83,6 +106,5 @@ public class ProjectsController : ControllerBase
             default:
                 return StatusCode(500);
         }
-
     }
 }
