@@ -38,6 +38,48 @@ namespace EngineeringPMS.Presentation.Controllers
 
         }
 
+        // GET: api/TimesheetEntries
+        [HttpGet]
+        public async Task<IActionResult> GetAll()
+        {
+            IEnumerable<TimesheetEntry> timesheetEntries;
+
+            // Admin can view all employees' entries
+            if (User.IsInRole("Admin"))
+            {
+                timesheetEntries =
+                    await _timesheetEntryRepository.GetAllAsync();
+            }
+            else
+            {
+                // Get current UserId from JWT Token
+                var userIdClaim = User.FindFirst(
+                    System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+                if (!int.TryParse(userIdClaim, out int userId))
+                {
+                    return Unauthorized();
+                }
+
+                // Employee can view only their own entries
+                timesheetEntries =
+                    await _timesheetEntryRepository.GetByUserIdAsync(userId);
+            }
+
+            var response = timesheetEntries.Select(entry =>
+                new TimesheetEntryResponseDto
+                {
+                    UserName = entry.User.Username,
+                    ProjectNumber = entry.Project.ProjectNumber,
+                    ProjectName = entry.Project.Name,
+                    WorkDate = entry.WorkDate,
+                    HoursWorked = entry.HoursWorked,
+                    Description = entry.Description
+                });
+
+            return Ok(response);
+        }
+
         // GET: api/TimesheetEntries/current-user
         [HttpGet("current-user")]
         public IActionResult GetCurrentUserId()

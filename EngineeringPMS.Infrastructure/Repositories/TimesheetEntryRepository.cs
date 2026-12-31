@@ -31,6 +31,7 @@ public class TimesheetEntryRepository : ITimesheetEntryRepository
     {
         return await _context.TimesheetEntries
             .Include(t => t.Project)
+            .Include(t => t.User)
             .Where(t => t.UserId == userId)
             .ToListAsync();
     }
