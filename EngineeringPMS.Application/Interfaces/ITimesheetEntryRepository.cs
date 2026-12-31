@@ -12,8 +12,11 @@ namespace EngineeringPMS.Application.Interfaces
 
         Task< IEnumerable<TimesheetEntry>> GetByUserIdAsync(int userId);
 
+        Task<IEnumerable<TimesheetEntry>> GetAllAsync();
+
         Task AddAsync(TimesheetEntry timesheetEntry);
 
+       
 
         Task<bool> TryUpdateWithinDailyHoursLimitAsync(
          int entryId,

@@ -34,6 +34,14 @@ public class TimesheetEntryRepository : ITimesheetEntryRepository
             .Where(t => t.UserId == userId)
             .ToListAsync();
     }
+
+    public async Task<IEnumerable<TimesheetEntry>> GetAllAsync()
+    {
+        return await _context.TimesheetEntries
+            .Include(t => t.User)
+            .Include(t => t.Project)
+            .ToListAsync();
+    }
     public async Task AddAsync(TimesheetEntry timesheetEntry)
     {
         await _context.TimesheetEntries.AddAsync(timesheetEntry);
