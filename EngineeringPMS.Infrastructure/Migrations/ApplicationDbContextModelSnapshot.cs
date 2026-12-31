@@ -155,7 +155,7 @@ namespace EngineeringPMS.Infrastructure.Migrations
                     b.HasOne("EngineeringPMS.Domain.Entities.Project", "Project")
                         .WithMany("TimesheetEntries")
                         .HasForeignKey("ProjectId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("EngineeringPMS.Domain.Entities.User", "User")

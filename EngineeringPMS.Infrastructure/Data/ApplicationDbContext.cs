@@ -89,8 +89,8 @@ namespace EngineeringPMS.Infrastructure.Data
             modelBuilder.Entity<TimesheetEntry>()
                 .HasOne(t => t.Project)
                 .WithMany(p => p.TimesheetEntries)
-                .HasForeignKey(t => t.ProjectId);
-      
+                .HasForeignKey(t => t.ProjectId)
+                .OnDelete(DeleteBehavior.NoAction);
         }
 
     }

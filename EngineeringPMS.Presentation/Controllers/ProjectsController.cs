@@ -1,6 +1,8 @@
 ﻿using EngineeringPMS.Application.DTOs;
 using EngineeringPMS.Application.Interfaces;
+using EngineeringPMS.Application.Services;
 using EngineeringPMS.Domain.Entities;
+using EngineeringPMS.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,10 +15,14 @@ public class ProjectsController : ControllerBase
 {
     // Dependency injection for the project repository
     private readonly IProjectRepository _projectRepository;
+    public readonly ProjectService _projectService;
 
-    public ProjectsController(IProjectRepository projectRepository)
+    public ProjectsController(
+    IProjectRepository projectRepository,
+    ProjectService projectService)
     {
         _projectRepository = projectRepository;
+        _projectService = projectService;
     }
 
     [HttpGet]
@@ -51,5 +57,32 @@ public class ProjectsController : ControllerBase
             nameof(GetAllProjects),
             new { id = projectId },
             project);
+
+    }
+
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeleteProject(int id)
+    {
+        var result = await _projectService.DeleteAsync(id);
+
+        switch (result)
+        {
+            case DeleteProjectStatus.Success:
+                return NoContent();
+
+            case DeleteProjectStatus.NotFound:
+                return NotFound();
+
+            case DeleteProjectStatus.HasRelatedTimesheetEntries:
+                return Conflict(new
+                {
+                    Message = "Cannot delete this project because it has related TimesheetEntries."
+                });
+
+            default:
+                return StatusCode(500);
+        }
+
     }
 }
