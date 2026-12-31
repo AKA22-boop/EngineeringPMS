@@ -1,12 +1,13 @@
-﻿using EngineeringPMS.Application.Interfaces;
-using EngineeringPMS.Infrastructure.Data;
+﻿using EngineeringPMS.Application.DTOs;
+using EngineeringPMS.Application.Interfaces;
 using EngineeringPMS.Domain.Entities;
+using EngineeringPMS.Domain.Enums;
+using EngineeringPMS.Infrastructure.Data;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Text;
-using Microsoft.EntityFrameworkCore;
-using EngineeringPMS.Application.DTOs;
-using Microsoft.Data.SqlClient;
 
 
 namespace EngineeringPMS.Infrastructure.Repositories;
@@ -64,14 +65,15 @@ public class ProjectRepository : IProjectRepository
 
 
 
-    public async Task<bool> DeleteAsync(int projectId)
+
+    public async Task<DeleteProjectStatus> DeleteAsync(int projectId)
     {
         var project = await _context.Projects
             .FirstOrDefaultAsync(p => p.Id == projectId);
 
         if (project == null)
         {
-            return false;
+            return DeleteProjectStatus.NotFound;
         }
 
         _context.Projects.Remove(project);
@@ -79,20 +81,19 @@ public class ProjectRepository : IProjectRepository
         try
         {
             await _context.SaveChangesAsync();
-            return true;
+
+            return DeleteProjectStatus.Success;
         }
         catch (DbUpdateException ex)
-            when (ex.InnerException is SqlException sqlException
+            when (ex.GetBaseException() is SqlException sqlException
                   && sqlException.Number == 547)
         {
+            // Restore the entity state after the failed deletion.
             _context.Entry(project).State = EntityState.Unchanged;
 
-            throw new InvalidOperationException(
-                "Cannot delete this project because it has related TimesheetEntries.",
-                ex);
+            return DeleteProjectStatus.HasRelatedTimesheetEntries;
         }
     }
-
 
 }
 

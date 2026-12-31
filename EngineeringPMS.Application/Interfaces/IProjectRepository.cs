@@ -1,5 +1,6 @@
 ﻿using EngineeringPMS.Application.DTOs;
 using EngineeringPMS.Domain.Entities;
+using EngineeringPMS.Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -19,6 +20,6 @@ namespace EngineeringPMS.Application.Interfaces
         Task UpdateAsync(Project project);
 
 
-        Task<bool> DeleteAsync(int projectId);
+        Task<DeleteProjectStatus> DeleteAsync(int projectId);
     }
 }
