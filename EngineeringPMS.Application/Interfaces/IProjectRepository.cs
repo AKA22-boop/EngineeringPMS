@@ -19,7 +19,6 @@ namespace EngineeringPMS.Application.Interfaces
 
         Task UpdateAsync(Project project);
 
-
-        Task<DeleteProjectStatus> DeleteAsync(int projectId);
+        Task<DeleteProjectStatus> DeleteAsync(int projectNumber);
     }
 }

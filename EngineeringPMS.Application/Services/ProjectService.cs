@@ -11,22 +11,19 @@ namespace EngineeringPMS.Application.Services
     public class ProjectService
     {
         private readonly IProjectRepository _projectRepository;
+        
+        
 
         public ProjectService(IProjectRepository projectRepository)
         {
             _projectRepository = projectRepository;
         }
-
-        public async Task<DeleteProjectStatus> DeleteAsync(int projectId)
+        //
+        public async Task<UpdateProjectStatus> UpdateAsync(
+        int projectNumber,
+        UpdateProjectRequestDto request)
         {
-            return await _projectRepository.DeleteAsync(projectId);
-        }
-    
-          public async Task<UpdateProjectStatus> UpdateAsync(
-          int projectId,
-          UpdateProjectRequestDto request)
-          {
-          var project = await _projectRepository.GetByIdAsync(projectId);
+            var project = await _projectRepository.GetByProjectNumberAsync(projectNumber);
 
             if (project == null)
             {
@@ -47,6 +44,11 @@ namespace EngineeringPMS.Application.Services
 
             return UpdateProjectStatus.Success;
         }
-    } 
+
+        public async Task<DeleteProjectStatus> DeleteAsync(int projectId)
+        {
+            return await _projectRepository.DeleteAsync(projectId);
+        }
+    }
 }
     

@@ -44,7 +44,7 @@ public class ProjectsController : ControllerBase
 
         var project = new Project
         {
-            Name = request.Name,
+            Name = request.ProjectName,
             Description = request.Description,
             StartDate = request.StartDate,
             EndDate = request.EndDate
@@ -60,12 +60,14 @@ public class ProjectsController : ControllerBase
     }
 
     //PUT
-    [HttpPut("{id:int}")]
+    [HttpPut("{projectNumber:int}")]
     public async Task<IActionResult> UpdateProject(
-    int id,
-    UpdateProjectRequestDto request)
+      int projectNumber,
+      UpdateProjectRequestDto request)
     {
-        var result = await _projectService.UpdateAsync(id, request);
+        var result = await _projectService.UpdateAsync(
+            projectNumber,
+            request);
 
         switch (result)
         {
