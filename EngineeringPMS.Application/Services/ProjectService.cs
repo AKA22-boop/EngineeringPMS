@@ -1,6 +1,8 @@
 ﻿using EngineeringPMS.Application.DTOs;
 using EngineeringPMS.Application.Interfaces;
+using EngineeringPMS.Domain.Entities;
 using EngineeringPMS.Domain.Enums;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -18,7 +20,38 @@ namespace EngineeringPMS.Application.Services
         {
             _projectRepository = projectRepository;
         }
-        //
+        
+        public async Task<CreateProjectResponseDto> CreateAsync(
+    CreateProjectRequestDto request)
+        {
+            if (request.EndDate < request.StartDate)
+            {
+                throw new ArgumentException(
+                    "EndDate must be after or equal to StartDate.");
+            }
+
+            var project = new Project
+            {
+                Name = request.ProjectName,
+                Description = request.Description,
+                StartDate = request.StartDate,
+                EndDate = request.EndDate
+            };
+
+            await _projectRepository.AddAsync(project);
+
+            return new CreateProjectResponseDto
+            {
+                ProjectNumber = project.ProjectNumber,
+                ProjectName = project.Name,
+                Description = project.Description,
+                StartDate = project.StartDate,
+                EndDate = project.EndDate
+            };
+        }
+
+
+
         public async Task<UpdateProjectStatus> UpdateAsync(
         int projectNumber,
         UpdateProjectRequestDto request)
@@ -49,6 +82,7 @@ namespace EngineeringPMS.Application.Services
         {
             return await _projectRepository.DeleteAsync(projectNumber);
         }
+
     }
 }
     

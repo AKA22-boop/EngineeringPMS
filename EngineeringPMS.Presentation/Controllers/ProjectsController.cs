@@ -10,7 +10,7 @@ namespace EngineeringPMS.Presentation.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Policy = "AdminOnly")]
+[Authorize]
 public class ProjectsController : ControllerBase
 {
     // Dependency injection for the project repository
@@ -33,7 +33,8 @@ public class ProjectsController : ControllerBase
     }
 
     //Create
-    [HttpPost]
+    [Authorize(Policy = "AdminOnly")]
+    [HttpPost("Create")]
     public async Task<IActionResult> CreateProject(
     CreateProjectRequestDto request)
     {
@@ -60,6 +61,7 @@ public class ProjectsController : ControllerBase
     }
 
     //PUT
+    [Authorize(Policy = "AdminOnly")]
     [HttpPut("{projectNumber:int}")]
     public async Task<IActionResult> UpdateProject(
       int projectNumber,
@@ -86,10 +88,11 @@ public class ProjectsController : ControllerBase
     }
 
     //Delete
-    [HttpDelete("{id:int}")]
-    public async Task<IActionResult> DeleteProject(int id)
+    [Authorize(Policy = "AdminOnly")]
+    [HttpDelete("{projectNumber:int}")]
+    public async Task<IActionResult> DeleteProject(int ProjectNumber)
     {
-        var result = await _projectService.DeleteAsync(id);
+        var result = await _projectService.DeleteAsync(ProjectNumber);
 
         switch (result)
         {
