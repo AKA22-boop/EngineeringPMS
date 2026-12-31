@@ -4,7 +4,9 @@ using System.Text;
 
 namespace EngineeringPMS.Domain.Enums
 {
-    internal class CreateProjectStatus
+    public enum CreateProjectStatus
     {
+        Success,
+        InvalidDateRange
     }
 }

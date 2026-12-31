@@ -70,7 +70,7 @@ namespace EngineeringPMS.Presentation.Controllers
                 new TimesheetEntryResponseDto
                 {
                     UserName = entry.User.Username,
-                    ProjectNumber = entry.Project.ProjectNumber,
+                    ProjectNumber = entry.Project.ProjectName,
                     ProjectName = entry.Project.Name,
                     WorkDate = entry.WorkDate,
                     HoursWorked = entry.HoursWorked,
@@ -122,7 +122,7 @@ namespace EngineeringPMS.Presentation.Controllers
             var response = new TimesheetEntryResponseDto
             {
                 UserName = timesheetEntry.User.Username,
-                ProjectNumber = timesheetEntry.Project.ProjectNumber,
+                ProjectNumber = timesheetEntry.Project.ProjectName,
                 ProjectName = timesheetEntry.Project.Name,
                 WorkDate = timesheetEntry.WorkDate,
                 HoursWorked = timesheetEntry.HoursWorked,

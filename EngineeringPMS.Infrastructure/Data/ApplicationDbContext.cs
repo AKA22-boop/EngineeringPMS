@@ -61,11 +61,11 @@ namespace EngineeringPMS.Infrastructure.Data
                 .IncrementsBy(1);
            
             modelBuilder.Entity<Project>()
-                .Property(p => p.ProjectNumber)
+                .Property(p => p.ProjectName)
                 .HasDefaultValueSql("NEXT VALUE FOR ProjectNumberSequence");
 
             modelBuilder.Entity<Project>()
-                .HasIndex(p => p.ProjectNumber)
+                .HasIndex(p => p.ProjectName)
                 .IsUnique();
 
             // TimesheetEntry constraints

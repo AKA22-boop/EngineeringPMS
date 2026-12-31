@@ -42,7 +42,7 @@ namespace EngineeringPMS.Application.Services
 
             return new CreateProjectResponseDto
             {
-                ProjectNumber = project.ProjectNumber,
+                ProjectNumber = project.ProjectName,
                 ProjectName = project.Name,
                 Description = project.Description,
                 StartDate = project.StartDate,

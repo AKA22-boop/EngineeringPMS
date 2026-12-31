@@ -30,7 +30,7 @@ public class ProjectRepository : IProjectRepository
     public async Task<Project?> GetByProjectNumberAsync(int projectNumber)
     {
         return await _context.Projects
-            .FirstOrDefaultAsync(p => p.ProjectNumber == projectNumber);
+            .FirstOrDefaultAsync(p => p.ProjectName == projectNumber);
     }
 
     public async Task<int> AddAsync(Project project)
@@ -48,7 +48,7 @@ public class ProjectRepository : IProjectRepository
         return await _context.Projects
             .Select(p => new ALLProject
             {
-                ProjectNumber = p.ProjectNumber,
+                ProjectNumber = p.ProjectName,
                 Name = p.Name,
                 Description = p.Description,
                 Status = p.Status,
@@ -69,7 +69,7 @@ public class ProjectRepository : IProjectRepository
     public async Task<DeleteProjectStatus> DeleteAsync(int projectNumber)
     {
         var project = await _context.Projects
-            .FirstOrDefaultAsync(p => p.ProjectNumber == projectNumber);
+            .FirstOrDefaultAsync(p => p.ProjectName == projectNumber);
 
         if (project == null)
         {

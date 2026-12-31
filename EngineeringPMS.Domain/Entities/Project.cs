@@ -9,7 +9,7 @@ namespace EngineeringPMS.Domain.Entities
     {
         public int Id { get; set; }
 
-        public int ProjectNumber { get; set; }
+        public int ProjectName { get; set; }
 
         public string Name { get; set; } = string.Empty;
 

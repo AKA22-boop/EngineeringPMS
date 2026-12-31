@@ -97,7 +97,7 @@ namespace EngineeringPMS.Application.Services
                 Data = new TimesheetEntryResponseDto
                 {
                     UserName = savedEntry.User.Username,
-                    ProjectNumber = savedEntry.Project.ProjectNumber,
+                    ProjectNumber = savedEntry.Project.ProjectName,
                     ProjectName = savedEntry.Project.Name,
                     WorkDate = savedEntry.WorkDate,
                     HoursWorked = savedEntry.HoursWorked,
@@ -191,7 +191,7 @@ namespace EngineeringPMS.Application.Services
                 Data = new TimesheetEntryResponseDto
                 {
                     UserName = updatedEntry.User.Username,
-                    ProjectNumber = updatedEntry.Project.ProjectNumber,
+                    ProjectNumber = updatedEntry.Project.ProjectName,
                     ProjectName = updatedEntry.Project.Name,
                     WorkDate = updatedEntry.WorkDate,
                     HoursWorked = updatedEntry.HoursWorked,
