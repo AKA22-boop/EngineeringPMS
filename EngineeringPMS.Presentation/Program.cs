@@ -57,6 +57,7 @@ namespace EngineeringPMS.Presentation
             builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
             builder.Services.AddScoped<ITimesheetEntryRepository, TimesheetEntryRepository>();
             builder.Services.AddScoped<TimesheetEntryService>();
+            builder.Services.AddScoped<ProjectService>();
             //Services for Identity and JWT authentication
             builder.Services.AddScoped<ITokenService, TokenService>();
             builder.Services.AddScoped<IUserService, UserService>();
