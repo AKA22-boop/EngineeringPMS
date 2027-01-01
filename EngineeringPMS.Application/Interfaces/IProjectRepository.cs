@@ -15,7 +15,7 @@ namespace EngineeringPMS.Application.Interfaces
 
         Task<Project?> GetByProjectNumberAsync(int projectNumber);
 
-        Task<IEnumerable<ALLProject>> GetAllAsync();
+        Task<IEnumerable<AllProjectsDto>> GetAllAsync();
 
         Task UpdateAsync(Project project);
 

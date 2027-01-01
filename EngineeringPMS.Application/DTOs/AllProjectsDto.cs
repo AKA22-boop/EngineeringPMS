@@ -5,7 +5,7 @@ using System.Text;
 
 namespace EngineeringPMS.Application.DTOs
 {
-    public sealed class ALLProject
+    public sealed class AllProjectsDto
     {
         public int ProjectNumber { get; set; }
         public string Name { get; set; } = string.Empty;

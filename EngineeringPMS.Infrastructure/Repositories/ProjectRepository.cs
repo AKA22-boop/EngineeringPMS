@@ -43,10 +43,10 @@ public class ProjectRepository : IProjectRepository
 
 
 
-    public async Task<IEnumerable<ALLProject>> GetAllAsync()
+    public async Task<IEnumerable<AllProjectsDto>> GetAllAsync()
     {
         return await _context.Projects
-            .Select(p => new ALLProject
+            .Select(p => new AllProjectsDto
             {
                 ProjectNumber = p.ProjectNumber,
                 Name = p.Name,
