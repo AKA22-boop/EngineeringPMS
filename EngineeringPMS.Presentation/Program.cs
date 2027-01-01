@@ -6,6 +6,7 @@ using EngineeringPMS.Infrastructure.Repositories;
 using EngineeringPMS.Infrastructure.Services;
 using EngineeringPMS.Infrastructure.Settings;
 using EngineeringPMS.Presentation.Configuration;
+using EngineeringPMS.Presentation.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -119,12 +120,14 @@ namespace EngineeringPMS.Presentation
 
             // Build the application
             var app = builder.Build();
+            // Middleware configuration
+            app.UseMiddleware<ExceptionHandlingMiddleware>();
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
-            // Middleware configuration
+            
             app.UseAuthentication();
 
             app.UseAuthorization();

@@ -85,6 +85,8 @@ public class ProjectsController : ControllerBase
         }
     }
 
+
+
     //Delete
     [Authorize(Policy = "AdminOnly")]
     [HttpDelete("{projectNumber:int}")]
