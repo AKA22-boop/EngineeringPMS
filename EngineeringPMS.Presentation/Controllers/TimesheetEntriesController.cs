@@ -28,9 +28,9 @@ namespace EngineeringPMS.Presentation.Controllers
         }
 
 
-        // ==========================================
-        // 1. Read Operations
-        // ==========================================
+      
+        //  Read 
+        
 
         // GET: api/TimesheetEntries
         [HttpGet]
@@ -195,9 +195,9 @@ namespace EngineeringPMS.Presentation.Controllers
         
 
 
-        // ==========================================
-        // 2. Create Operations
-        // ==========================================
+       
+        // Create 
+        
 
         // POST: api/TimesheetEntries
         [HttpPost]
@@ -246,9 +246,9 @@ namespace EngineeringPMS.Presentation.Controllers
         }
 
 
-        // ==========================================
-        // 3. Update Operations
-        // ==========================================
+    
+        // Update 
+    
 
         // PUT: api/TimesheetEntries/{id}
         [HttpPut("{id:int}")]
@@ -301,9 +301,8 @@ namespace EngineeringPMS.Presentation.Controllers
 
 
 
-        // ==========================================
-        // 4. Delete Operations
-        // ==========================================
+        
+        //  Delete         
 
         // DELETE: api/TimesheetEntries/{id}
         [HttpDelete("{id:int}")]
@@ -339,9 +338,9 @@ namespace EngineeringPMS.Presentation.Controllers
         }
 
 
-        // ==========================================
-        // 5. Reporting Operations
-        // ==========================================
+        
+        // Reporting 
+        
 
         // GET: api/TimesheetEntries/monthly-project-hours?year=2026&month=12
         [Authorize(Policy = "AdminOnly")]

@@ -122,6 +122,7 @@ namespace EngineeringPMS.Presentation
             var app = builder.Build();
             // Middleware configuration
             app.UseMiddleware<ExceptionHandlingMiddleware>();
+            app.UseMiddleware<RequestTimingMiddleware>();
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
