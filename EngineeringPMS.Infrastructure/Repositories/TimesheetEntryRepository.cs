@@ -31,15 +31,20 @@ public class TimesheetEntryRepository : ITimesheetEntryRepository
             .FirstOrDefaultAsync(t => t.Id == id);
     }
 
-    public async Task<IEnumerable<TimesheetEntry>> GetByUserIdAsync(int userId)
+
+    // Get all entries for a specific user
+    public async Task<IEnumerable<TimesheetEntry>> GetByUserIdAsync(
+        int userId)
     {
         return await _context.TimesheetEntries
-            .Include(t => t.Project)
             .Include(t => t.User)
+            .Include(t => t.Project)
             .Where(t => t.UserId == userId)
             .ToListAsync();
     }
 
+
+    // Get all entries without pagination or filtering
     public async Task<IEnumerable<TimesheetEntry>> GetAllAsync()
     {
         return await _context.TimesheetEntries
@@ -48,6 +53,90 @@ public class TimesheetEntryRepository : ITimesheetEntryRepository
             .ToListAsync();
     }
 
+
+    // Get filtered entries with pagination
+    public async Task<IEnumerable<TimesheetEntry>> GetFilteredAsync(
+        int pageNumber,
+        int pageSize,
+        int? projectNumber = null,
+        DateOnly? startDate = null,
+        DateOnly? endDate = null)
+    {
+        var query = _context.TimesheetEntries
+            .Include(t => t.User)
+            .Include(t => t.Project)
+            .AsQueryable();
+
+        if (projectNumber.HasValue)
+        {
+            query = query.Where(t =>
+                t.Project.ProjectNumber == projectNumber.Value);
+        }
+
+        if (startDate.HasValue)
+        {
+            query = query.Where(t =>
+                t.WorkDate >= startDate.Value);
+        }
+
+        if (endDate.HasValue)
+        {
+            query = query.Where(t =>
+                t.WorkDate <= endDate.Value);
+        }
+
+        return await query
+            .OrderByDescending(t => t.WorkDate)
+            .ThenByDescending(t => t.Id)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+    }
+
+
+    // Get filtered entries for a specific user with pagination
+    public async Task<IEnumerable<TimesheetEntry>> GetFilteredByUserIdAsync(
+        int userId,
+        int pageNumber,
+        int pageSize,
+        int? projectNumber = null,
+        DateOnly? startDate = null,
+        DateOnly? endDate = null)
+    {
+        var query = _context.TimesheetEntries
+            .Include(t => t.User)
+            .Include(t => t.Project)
+            .Where(t => t.UserId == userId)
+            .AsQueryable();
+
+        if (projectNumber.HasValue)
+        {
+            query = query.Where(t =>
+                t.Project.ProjectNumber == projectNumber.Value);
+        }
+
+        if (startDate.HasValue)
+        {
+            query = query.Where(t =>
+                t.WorkDate >= startDate.Value);
+        }
+
+        if (endDate.HasValue)
+        {
+            query = query.Where(t =>
+                t.WorkDate <= endDate.Value);
+        }
+
+        return await query
+            .OrderByDescending(t => t.WorkDate)
+            .ThenByDescending(t => t.Id)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+    }
+
+
+    // Get total hours for a user on a specific date
     public async Task<decimal> GetTotalHoursByUserAndDateAsync(
         int userId,
         DateOnly workDate,
@@ -63,7 +152,6 @@ public class TimesheetEntryRepository : ITimesheetEntryRepository
 
         return await query.SumAsync(t => t.HoursWorked);
     }
-
 
     // ==========================================
     // 2. Create Operations

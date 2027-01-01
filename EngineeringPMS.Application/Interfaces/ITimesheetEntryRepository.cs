@@ -15,6 +15,22 @@ namespace EngineeringPMS.Application.Interfaces
 
         Task<IEnumerable<TimesheetEntry>> GetAllAsync();
 
+        // Filter & Pagination Operations
+        Task<IEnumerable<TimesheetEntry>> GetFilteredAsync(
+            int pageNumber,
+            int pageSize,
+            int? projectNumber = null,
+            DateOnly? startDate = null,
+            DateOnly? endDate = null);
+
+        Task<IEnumerable<TimesheetEntry>> GetFilteredByUserIdAsync(
+            int userId,
+            int pageNumber,
+            int pageSize,
+            int? projectNumber = null,
+            DateOnly? startDate = null,
+            DateOnly? endDate = null);
+
 
         // Create Operations
         Task AddAsync(TimesheetEntry timesheetEntry);

@@ -60,6 +60,74 @@ namespace EngineeringPMS.Presentation.Controllers
             var response = timesheetEntries.Select(entry =>
                 new TimesheetEntryResponseDto
                 {
+                    Id = entry.Id,
+                    UserName = entry.User.Username,
+                    ProjectNumber = entry.Project.ProjectNumber,
+                    ProjectName = entry.Project.Name,
+                    WorkDate = entry.WorkDate,
+                    HoursWorked = entry.HoursWorked,
+                    Description = entry.Description
+                });
+
+            return Ok(response);
+        }
+
+        // GET: api/TimesheetEntries/filter
+        [HttpGet("filter")]
+        public async Task<IActionResult> GetFiltered(
+            [FromQuery] int pageNumber = 1,
+            [FromQuery] int pageSize = 10,
+            [FromQuery] int? projectNumber = null,
+            [FromQuery] DateOnly? startDate = null,
+            [FromQuery] DateOnly? endDate = null)
+        {
+            if (pageNumber < 1 || pageSize < 1 || pageSize > 100)
+            {
+                return BadRequest("Invalid pagination values.");
+            }
+
+            if (startDate.HasValue && endDate.HasValue &&
+                endDate.Value < startDate.Value)
+            {
+                return BadRequest(
+                    "End date cannot be earlier than start date.");
+            }
+
+            IEnumerable<TimesheetEntry> timesheetEntries;
+
+            if (User.IsInRole("Admin"))
+            {
+                timesheetEntries =
+                    await _timesheetEntryRepository.GetFilteredAsync(
+                        pageNumber,
+                        pageSize,
+                        projectNumber,
+                        startDate,
+                        endDate);
+            }
+            else
+            {
+                var userIdClaim =
+                    User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+                if (!int.TryParse(userIdClaim, out int userId))
+                {
+                    return Unauthorized();
+                }
+
+                timesheetEntries =
+                    await _timesheetEntryRepository.GetFilteredByUserIdAsync(
+                        userId,
+                        pageNumber,
+                        pageSize,
+                        projectNumber,
+                        startDate,
+                        endDate);
+            }
+
+            var response = timesheetEntries.Select(entry =>
+                new TimesheetEntryResponseDto
+                {
                     UserName = entry.User.Username,
                     ProjectNumber = entry.Project.ProjectNumber,
                     ProjectName = entry.Project.Name,
@@ -113,6 +181,7 @@ namespace EngineeringPMS.Presentation.Controllers
 
             var response = new TimesheetEntryResponseDto
             {
+                Id = timesheetEntry.Id,
                 UserName = timesheetEntry.User.Username,
                 ProjectNumber = timesheetEntry.Project.ProjectNumber,
                 ProjectName = timesheetEntry.Project.Name,
@@ -226,6 +295,9 @@ namespace EngineeringPMS.Presentation.Controllers
                     return StatusCode(500);
             }
         }
+
+      
+
 
 
         // ==========================================

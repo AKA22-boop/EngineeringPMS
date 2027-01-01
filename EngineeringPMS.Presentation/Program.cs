@@ -43,7 +43,7 @@ namespace EngineeringPMS.Presentation
                     In = ParameterLocation.Header,
                     Description = "Enter your JWT token."
                 });
-
+                //  Security requirement for JWT authentication
                 options.AddSecurityRequirement(document =>
                     new OpenApiSecurityRequirement
                     {
@@ -62,9 +62,10 @@ namespace EngineeringPMS.Presentation
             builder.Services.AddScoped<ITokenService, TokenService>();
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+            // Configure JWT settings from appsettings.json
             builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
 
-            // Add DbContext with SQL Server provider
+            //DbContext with SQL Server provider
             using ApplicationDbContext dbContext = new ApplicationDbContext(AppConfig.Build());
 
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
