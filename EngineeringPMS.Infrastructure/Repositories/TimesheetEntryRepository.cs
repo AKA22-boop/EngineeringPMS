@@ -3,11 +3,10 @@ using EngineeringPMS.Application.DTOs;
 using EngineeringPMS.Application.Interfaces;
 using EngineeringPMS.Domain.Entities;
 using EngineeringPMS.Infrastructure.Data;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
-using Microsoft.Data.SqlClient;
 using System.Data;
-using System.Data.Common;
 
 namespace EngineeringPMS.Infrastructure.Repositories;
 
@@ -20,6 +19,10 @@ public class TimesheetEntryRepository : ITimesheetEntryRepository
         _context = context;
     }
 
+    // ==========================================
+    // 1. Read Operations
+    // ==========================================
+
     public async Task<TimesheetEntry?> GetByIdAsync(int id)
     {
         return await _context.TimesheetEntries
@@ -27,6 +30,7 @@ public class TimesheetEntryRepository : ITimesheetEntryRepository
             .Include(t => t.User)
             .FirstOrDefaultAsync(t => t.Id == id);
     }
+
     public async Task<IEnumerable<TimesheetEntry>> GetByUserIdAsync(int userId)
     {
         return await _context.TimesheetEntries
@@ -43,21 +47,11 @@ public class TimesheetEntryRepository : ITimesheetEntryRepository
             .Include(t => t.Project)
             .ToListAsync();
     }
-    public async Task AddAsync(TimesheetEntry timesheetEntry)
-    {
-        await _context.TimesheetEntries.AddAsync(timesheetEntry);
-    }
-
-    public async Task SaveChangesAsync()
-    {
-        await _context.SaveChangesAsync();
-    }
-
 
     public async Task<decimal> GetTotalHoursByUserAndDateAsync(
-    int userId,
-    DateOnly workDate,
-    int? excludeEntryId = null)
+        int userId,
+        DateOnly workDate,
+        int? excludeEntryId = null)
     {
         var query = _context.TimesheetEntries
             .Where(t => t.UserId == userId && t.WorkDate == workDate);
@@ -71,108 +65,23 @@ public class TimesheetEntryRepository : ITimesheetEntryRepository
     }
 
 
-   
-    // CRUD Update
-    public async Task<bool> TryUpdateWithinDailyHoursLimitAsync(
-        int entryId,
-        decimal newHoursWorked,
-        string? newDescription,
-        decimal dailyLimit)
+    // ==========================================
+    // 2. Create Operations
+    // ==========================================
+
+    public async Task AddAsync(TimesheetEntry timesheetEntry)
     {
-        await using var transaction =
-            await _context.Database.BeginTransactionAsync();
+        await _context.TimesheetEntries.AddAsync(timesheetEntry);
+    }
 
-        try
-        {
-            // 1. Retrieve the original entry.
-            var existingEntry = await _context.TimesheetEntries
-                .FirstOrDefaultAsync(t => t.Id == entryId);
-
-            if (existingEntry == null)
-            {
-                await transaction.RollbackAsync();
-                return false;
-            }
-
-            // 2. Create the application lock resource.
-            var resource =
-                $"Timesheet:{existingEntry.UserId}:{existingEntry.WorkDate:yyyyMMdd}";
-
-            var connection = _context.Database.GetDbConnection();
-
-            await using var command = connection.CreateCommand();
-
-            command.Transaction = transaction.GetDbTransaction();
-
-            command.CommandText = @"
-            DECLARE @result int;
-
-            EXEC @result = sys.sp_getapplock
-                @Resource = @resource,
-                @LockMode = 'Exclusive',
-                @LockOwner = 'Transaction',
-                @LockTimeout = 10000;
-
-            SELECT @result;
-        ";
-
-            var resourceParameter = command.CreateParameter();
-            resourceParameter.ParameterName = "@resource";
-            resourceParameter.Value = resource;
-            resourceParameter.DbType = DbType.String;
-            resourceParameter.Size = 255;
-
-            command.Parameters.Add(resourceParameter);
-
-            // 3. Acquire the application lock.
-            var lockResult = Convert.ToInt32(
-                await command.ExecuteScalarAsync());
-
-            if (lockResult < 0)
-            {
-                throw new TimeoutException(
-                    $"Could not acquire daily hours lock. Result: {lockResult}");
-            }
-
-            // 4. Calculate daily hours excluding the current entry.
-            var totalHours = await GetTotalHoursByUserAndDateAsync(
-                existingEntry.UserId,
-                existingEntry.WorkDate,
-                existingEntry.Id);
-
-            // 5. Validate the daily hours limit.
-            if (totalHours + newHoursWorked > dailyLimit)
-            {
-                await transaction.RollbackAsync();
-                return false;
-            }
-
-            // 6. Update only the permitted properties.
-            existingEntry.HoursWorked = newHoursWorked;
-            existingEntry.Description = newDescription;
-            existingEntry.LastUpdatedAt = DateTime.UtcNow;
-
-            // 7. Save and commit.
-            await _context.SaveChangesAsync();
-
-            await transaction.CommitAsync();
-
-            return true;
-        }
-        catch
-        {
-            if (_context.Database.CurrentTransaction != null)
-            {
-                await transaction.RollbackAsync();
-            }
-
-            throw;
-        }
+    public async Task SaveChangesAsync()
+    {
+        await _context.SaveChangesAsync();
     }
 
     public async Task<bool> TryAddWithinDailyHoursLimitAsync(
-    TimesheetEntry timesheetEntry,
-    decimal dailyLimit)
+        TimesheetEntry timesheetEntry,
+        decimal dailyLimit)
     {
         await using var transaction =
             await _context.Database.BeginTransactionAsync();
@@ -189,16 +98,16 @@ public class TimesheetEntryRepository : ITimesheetEntryRepository
             command.Transaction = transaction.GetDbTransaction();
 
             command.CommandText = @"
-            DECLARE @result int;
+                DECLARE @result int;
 
-            EXEC @result = sys.sp_getapplock
-                @Resource = @resource,
-                @LockMode = 'Exclusive',
-                @LockOwner = 'Transaction',
-                @LockTimeout = 10000;
+                EXEC @result = sys.sp_getapplock
+                    @Resource = @resource,
+                    @LockMode = 'Exclusive',
+                    @LockOwner = 'Transaction',
+                    @LockTimeout = 10000;
 
-            SELECT @result;
-        ";
+                SELECT @result;
+            ";
 
             var resourceParameter = command.CreateParameter();
             resourceParameter.ParameterName = "@resource";
@@ -242,31 +151,105 @@ public class TimesheetEntryRepository : ITimesheetEntryRepository
         }
     }
 
-    public async Task<IEnumerable<MonthlyProjectHoursDto>>
-        GetMonthlyProjectHoursAsync(int year, int month)
+
+    // ==========================================
+    // 3. Update Operations
+    // ==========================================
+
+    public async Task<bool> TryUpdateWithinDailyHoursLimitAsync(
+        int entryId,
+        decimal newHoursWorked,
+        string? newDescription,
+        decimal dailyLimit)
     {
-        var startDate = new DateOnly(year, month, 1);
-        var endDate = startDate.AddMonths(1);
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
 
-        return await _context.TimesheetEntries
-            .Where(t => t.WorkDate >= startDate &&
-                        t.WorkDate < endDate)
-            .GroupBy(t => new
+        try
+        {
+            var existingEntry = await _context.TimesheetEntries
+                .FirstOrDefaultAsync(t => t.Id == entryId);
+
+            if (existingEntry == null)
             {
-                t.ProjectId,
-                ProjectName = t.Project.Name
-            })
-            .Select(group => new MonthlyProjectHoursDto
+                await transaction.RollbackAsync();
+                return false;
+            }
+
+            var resource =
+                $"Timesheet:{existingEntry.UserId}:{existingEntry.WorkDate:yyyyMMdd}";
+
+            var connection = _context.Database.GetDbConnection();
+
+            await using var command = connection.CreateCommand();
+
+            command.Transaction = transaction.GetDbTransaction();
+
+            command.CommandText = @"
+                DECLARE @result int;
+
+                EXEC @result = sys.sp_getapplock
+                    @Resource = @resource,
+                    @LockMode = 'Exclusive',
+                    @LockOwner = 'Transaction',
+                    @LockTimeout = 10000;
+
+                SELECT @result;
+            ";
+
+            var resourceParameter = command.CreateParameter();
+            resourceParameter.ParameterName = "@resource";
+            resourceParameter.Value = resource;
+            resourceParameter.DbType = DbType.String;
+            resourceParameter.Size = 255;
+
+            command.Parameters.Add(resourceParameter);
+
+            var lockResult = Convert.ToInt32(
+                await command.ExecuteScalarAsync());
+
+            if (lockResult < 0)
             {
-                ProjectId = group.Key.ProjectId,
-                ProjectName = group.Key.ProjectName,
-                TotalHours = group.Sum(t => t.HoursWorked)
-            })
-            .ToListAsync();
+                throw new TimeoutException(
+                    $"Could not acquire daily hours lock. Result: {lockResult}");
+            }
 
+            var totalHours = await GetTotalHoursByUserAndDateAsync(
+                existingEntry.UserId,
+                existingEntry.WorkDate,
+                existingEntry.Id);
 
+            if (totalHours + newHoursWorked > dailyLimit)
+            {
+                await transaction.RollbackAsync();
+                return false;
+            }
+
+            existingEntry.HoursWorked = newHoursWorked;
+            existingEntry.Description = newDescription;
+            existingEntry.LastUpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            await transaction.CommitAsync();
+
+            return true;
+        }
+        catch
+        {
+            if (_context.Database.CurrentTransaction != null)
+            {
+                await transaction.RollbackAsync();
+            }
+
+            throw;
+        }
     }
 
+
+    // ==========================================
+    // 4. Delete Operations
+    // ==========================================
 
     public async Task<bool> DeleteAsync(int id)
     {
@@ -283,5 +266,57 @@ public class TimesheetEntryRepository : ITimesheetEntryRepository
         await _context.SaveChangesAsync();
 
         return true;
+    }
+
+
+    // ==========================================
+    // 5. Reporting Operations
+    // ==========================================
+
+    public async Task<IEnumerable<MonthlyProjectHoursDto>>
+        GetMonthlyProjectHoursAsync(int year, int month)
+    {
+        var startDate = new DateOnly(year, month, 1);
+        var endDate = startDate.AddMonths(1);
+
+        return await _context.TimesheetEntries
+            .Where(t => t.WorkDate >= startDate &&
+                        t.WorkDate < endDate)
+            .GroupBy(t => new
+            {
+                t.Project.ProjectNumber,
+                ProjectName = t.Project.Name
+            })
+            .Select(group => new MonthlyProjectHoursDto
+            {
+                ProjectNumber = group.Key.ProjectNumber,
+                ProjectName = group.Key.ProjectName,
+                TotalHours = group.Sum(t => t.HoursWorked)
+            })
+            .ToListAsync();
+    }
+
+    public async Task<IEnumerable<MonthlyProjectHoursDto>>
+    GetMonthlyProjectHoursByUserAsync(int userId, int year, int month)
+    {
+        var startDate = new DateOnly(year, month, 1);
+        var endDate = startDate.AddMonths(1);
+
+        return await _context.TimesheetEntries
+            .Where(t => t.UserId == userId &&
+                        t.WorkDate >= startDate &&
+                        t.WorkDate < endDate)
+            .GroupBy(t => new
+            {
+                t.Project.ProjectNumber,
+                ProjectName = t.Project.Name
+            })
+            .Select(group => new MonthlyProjectHoursDto
+            {
+                ProjectNumber = group.Key.ProjectNumber,
+                ProjectName = group.Key.ProjectName,
+                TotalHours = group.Sum(t => t.HoursWorked)
+            })
+            .ToListAsync();
     }
 }

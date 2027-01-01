@@ -1,42 +1,36 @@
-﻿using EngineeringPMS.Application.DTOs;
+﻿
+using EngineeringPMS.Application.DTOs;
 using EngineeringPMS.Application.Enums;
 using EngineeringPMS.Application.Interfaces;
 using EngineeringPMS.Application.Services;
 using EngineeringPMS.Domain.Entities;
-using EngineeringPMS.Domain.Enum;
 using EngineeringPMS.Domain.Enums;
-using EngineeringPMS.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-
+using System.Security.Claims;
 
 namespace EngineeringPMS.Presentation.Controllers
 {
-
-
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class TimesheetEntriesController : Controller
+    public class TimesheetEntriesController : ControllerBase
     {
-
         private readonly ITimesheetEntryRepository _timesheetEntryRepository;
-        private readonly IProjectRepository _projectRepository;
         private readonly TimesheetEntryService _timesheetEntryService;
 
-
-
-        // Constructor injection of the repository
         public TimesheetEntriesController(
-             ITimesheetEntryRepository timesheetEntryRepository,
-             IProjectRepository projectRepository,
-             TimesheetEntryService timesheetEntryService)
+            ITimesheetEntryRepository timesheetEntryRepository,
+            TimesheetEntryService timesheetEntryService)
         {
             _timesheetEntryRepository = timesheetEntryRepository;
-            _projectRepository = projectRepository;
             _timesheetEntryService = timesheetEntryService;
-
         }
+
+
+        // ==========================================
+        // 1. Read Operations
+        // ==========================================
 
         // GET: api/TimesheetEntries
         [HttpGet]
@@ -44,7 +38,6 @@ namespace EngineeringPMS.Presentation.Controllers
         {
             IEnumerable<TimesheetEntry> timesheetEntries;
 
-            // Admin can view all employees' entries
             if (User.IsInRole("Admin"))
             {
                 timesheetEntries =
@@ -52,16 +45,14 @@ namespace EngineeringPMS.Presentation.Controllers
             }
             else
             {
-                // Get current UserId from JWT Token
-                var userIdClaim = User.FindFirst(
-                    System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                var userIdClaim =
+                    User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
                 if (!int.TryParse(userIdClaim, out int userId))
                 {
                     return Unauthorized();
                 }
 
-                // Employee can view only their own entries
                 timesheetEntries =
                     await _timesheetEntryRepository.GetByUserIdAsync(userId);
             }
@@ -80,39 +71,40 @@ namespace EngineeringPMS.Presentation.Controllers
             return Ok(response);
         }
 
+
         // GET: api/TimesheetEntries/current-user
         [HttpGet("current-user")]
         public IActionResult GetCurrentUserId()
         {
             var userId = User.FindFirst(
-                System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                ClaimTypes.NameIdentifier)?.Value;
 
             return Ok(new { UserId = userId });
         }
+
 
         // GET: api/TimesheetEntries/{id}
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
-            var timesheetEntry = await _timesheetEntryRepository.GetByIdAsync(id);
+            var timesheetEntry =
+                await _timesheetEntryRepository.GetByIdAsync(id);
 
             if (timesheetEntry == null)
             {
                 return NotFound();
             }
 
-            // Admin can access all timesheet entries
             if (!User.IsInRole("Admin"))
             {
-                var userIdClaim = User.FindFirst(
-                    System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                var userIdClaim =
+                    User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
                 if (!int.TryParse(userIdClaim, out int userId))
                 {
                     return Unauthorized();
                 }
 
-                // Employee can access only their own entries
                 if (timesheetEntry.UserId != userId)
                 {
                     return Forbid();
@@ -132,13 +124,18 @@ namespace EngineeringPMS.Presentation.Controllers
             return Ok(response);
         }
 
-        // POST: api/TimesheetEntries/Create
+
+        // ==========================================
+        // 2. Create Operations
+        // ==========================================
+
+        // POST: api/TimesheetEntries
         [HttpPost]
         public async Task<IActionResult> CreateTimesheetEntry(
-     CreateTimesheetEntryRequestDto request)
+            CreateTimesheetEntryRequestDto request)
         {
-            var userIdClaim = User.FindFirst(
-                System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            var userIdClaim =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
             if (!int.TryParse(userIdClaim, out int userId))
             {
@@ -153,7 +150,6 @@ namespace EngineeringPMS.Presentation.Controllers
             switch (result.Status)
             {
                 case CreateTimesheetEntryStatus.Success:
-
                     return CreatedAtAction(
                         nameof(GetById),
                         new { id = result.EntryId },
@@ -180,14 +176,18 @@ namespace EngineeringPMS.Presentation.Controllers
         }
 
 
+        // ==========================================
+        // 3. Update Operations
+        // ==========================================
+
         // PUT: api/TimesheetEntries/{id}
         [HttpPut("{id:int}")]
         public async Task<IActionResult> UpdateTimesheetEntry(
             int id,
             UpdateTimesheetEntryRequestDto request)
         {
-            var userIdClaim = User.FindFirst(
-                System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            var userIdClaim =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
             if (!int.TryParse(userIdClaim, out int userId))
             {
@@ -227,12 +227,17 @@ namespace EngineeringPMS.Presentation.Controllers
             }
         }
 
+
+        // ==========================================
+        // 4. Delete Operations
+        // ==========================================
+
         // DELETE: api/TimesheetEntries/{id}
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteTimesheetEntry(int id)
         {
-            var userIdClaim = User.FindFirst(
-                System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            var userIdClaim =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
             if (!int.TryParse(userIdClaim, out int userId))
             {
@@ -260,5 +265,53 @@ namespace EngineeringPMS.Presentation.Controllers
             }
         }
 
+
+        // ==========================================
+        // 5. Reporting Operations
+        // ==========================================
+
+        // GET: api/TimesheetEntries/monthly-project-hours?year=2026&month=12
+        [Authorize(Policy = "AdminOnly")]
+        [HttpGet("monthly-project-hours")]
+        public async Task<IActionResult> GetMonthlyProjectHours(
+            [FromQuery] int year,
+            [FromQuery] int month)
+        {
+            if (year < 1 || year > 9999 ||
+                month < 1 || month > 12)
+            {
+                return BadRequest("Invalid year or month.");
+            }
+
+            var report = await _timesheetEntryService
+                .GetMonthlyProjectHoursAsync(year, month);
+
+            return Ok(report);
+        }
+
+
+        [HttpGet("Timesheet-Summary")]
+        public async Task<IActionResult> GetMyMonthlyProjectHours(
+    [FromQuery] int year,
+    [FromQuery] int month)
+        {
+            if (!int.TryParse(
+                User.FindFirstValue(ClaimTypes.NameIdentifier),
+                out var userId))
+            {
+                return Unauthorized();
+            }
+
+            if (year < 1 || year > 9999 ||
+                month < 1 || month > 12)
+            {
+                return BadRequest("Invalid year or month.");
+            }
+
+            var report = await _timesheetEntryService
+                .GetMonthlyProjectHoursByUserAsync(userId, year, month);
+
+            return Ok(report);
+        }
     }
 }

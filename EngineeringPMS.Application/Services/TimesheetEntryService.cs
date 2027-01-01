@@ -8,9 +8,9 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
+
 namespace EngineeringPMS.Application.Services
 {
-
     public class TimesheetEntryService
     {
         private readonly ITimesheetEntryRepository _timesheetEntryRepository;
@@ -24,10 +24,14 @@ namespace EngineeringPMS.Application.Services
             _projectRepository = projectRepository;
         }
 
+        // ==========================================
+        // 1. Create Operations
+        // ==========================================
+
         public async Task<CreateTimesheetEntryResult> CreateAsync(
-        int userId,
-        bool isAdmin,
-        CreateTimesheetEntryRequestDto request)
+            int userId,
+            bool isAdmin,
+            CreateTimesheetEntryRequestDto request)
         {
             var project = await _projectRepository
                 .GetByProjectNumberAsync(request.ProjectNumber);
@@ -49,7 +53,8 @@ namespace EngineeringPMS.Application.Services
                 };
             }
 
-            var workDate = request.WorkDate.ToDateTime(TimeOnly.MinValue).Date;
+            var workDate = request.WorkDate
+                .ToDateTime(TimeOnly.MinValue).Date;
 
             if (workDate < project.StartDate.Date ||
                 workDate > project.EndDate.Date)
@@ -59,7 +64,6 @@ namespace EngineeringPMS.Application.Services
                     Status = CreateTimesheetEntryStatus.WorkDateOutsideProjectDuration
                 };
             }
-
 
             var entry = new TimesheetEntry
             {
@@ -106,14 +110,17 @@ namespace EngineeringPMS.Application.Services
             };
         }
 
-        
+
+        // ==========================================
+        // 2. Update Operations
+        // ==========================================
+
         public async Task<UpdateTimesheetEntryResult> UpdateAsync(
-        int entryId,
-        int userId,
-        bool isAdmin,
-        UpdateTimesheetEntryRequestDto request)
+            int entryId,
+            int userId,
+            bool isAdmin,
+            UpdateTimesheetEntryRequestDto request)
         {
-            // 1. Retrieve the existing Timesheet Entry.
             var existingEntry = await _timesheetEntryRepository
                 .GetByIdAsync(entryId);
 
@@ -125,7 +132,6 @@ namespace EngineeringPMS.Application.Services
                 };
             }
 
-            // 2. Verify ownership.
             if (!isAdmin && existingEntry.UserId != userId)
             {
                 return new UpdateTimesheetEntryResult
@@ -134,7 +140,6 @@ namespace EngineeringPMS.Application.Services
                 };
             }
 
-            // 3. Check the related project's status.
             var project = existingEntry.Project;
 
             if (project == null)
@@ -154,16 +159,12 @@ namespace EngineeringPMS.Application.Services
                 };
             }
 
-          
-          
-
-            // 4. Enforce the daily working hours limit.
             var updated = await _timesheetEntryRepository
-              .TryUpdateWithinDailyHoursLimitAsync(
-                  entryId,
-                  request.HoursWorked,
-                  request.Description,
-                  12m);
+                .TryUpdateWithinDailyHoursLimitAsync(
+                    entryId,
+                    request.HoursWorked,
+                    request.Description,
+                    12m);
 
             if (!updated)
             {
@@ -173,7 +174,6 @@ namespace EngineeringPMS.Application.Services
                 };
             }
 
-            // 5. Retrieve the updated entry.
             var updatedEntry = await _timesheetEntryRepository
                 .GetByIdAsync(entryId);
 
@@ -183,7 +183,6 @@ namespace EngineeringPMS.Application.Services
                     "The Timesheet Entry was updated but could not be retrieved.");
             }
 
-            // 6. Return the updated response.
             return new UpdateTimesheetEntryResult
             {
                 Status = UpdateTimesheetEntryStatus.Success,
@@ -200,12 +199,16 @@ namespace EngineeringPMS.Application.Services
             };
         }
 
+
+        // ==========================================
+        // 3. Delete Operations
+        // ==========================================
+
         public async Task<DeleteTimesheetEntryResult> DeleteAsync(
-    int entryId,
-    int userId,
-    bool isAdmin)
+            int entryId,
+            int userId,
+            bool isAdmin)
         {
-            // 1. Retrieve the existing Timesheet Entry.
             var existingEntry = await _timesheetEntryRepository
                 .GetByIdAsync(entryId);
 
@@ -217,7 +220,6 @@ namespace EngineeringPMS.Application.Services
                 };
             }
 
-            // 2. Verify ownership.
             if (!isAdmin && existingEntry.UserId != userId)
             {
                 return new DeleteTimesheetEntryResult
@@ -226,7 +228,6 @@ namespace EngineeringPMS.Application.Services
                 };
             }
 
-            // 3. Delete the Timesheet Entry.
             var deleted = await _timesheetEntryRepository
                 .DeleteAsync(entryId);
 
@@ -238,23 +239,50 @@ namespace EngineeringPMS.Application.Services
                 };
             }
 
-            // 4. Return success.
             return new DeleteTimesheetEntryResult
             {
                 Status = DeleteTimesheetEntryStatus.Success
             };
         }
+
+
+        // ==========================================
+        // 4. Reporting Operations
+        // ==========================================
+
+        public async Task<IEnumerable<MonthlyProjectHoursDto>>
+            GetMonthlyProjectHoursAsync(int year, int month)
+        {
+            if (year < 1 || year > 9999 || month < 1 || month > 12)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(month),
+                    "A valid year and month must be provided.");
+            }
+
+            return await _timesheetEntryRepository
+                .GetMonthlyProjectHoursAsync(year, month);
+        }
+
+        public async Task<IEnumerable<MonthlyProjectHoursDto>>
+    GetMonthlyProjectHoursByUserAsync(int userId, int year, int month)
+        {
+            if (year < 1 || year > 9999 ||
+                month < 1 || month > 12)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(month),
+                    "A valid year and month must be provided.");
+            }
+
+            return await _timesheetEntryRepository
+                .GetMonthlyProjectHoursByUserAsync(userId, year, month);
+        }
     }
-    
 }
 
 
 
-
-
-
-
-    
 
 
 

@@ -6,9 +6,8 @@ namespace EngineeringPMS.Application.DTOs
 {
     public class MonthlyProjectHoursDto
     {
-        public int ProjectId { get; set; }
+        public int ProjectNumber { get; set; }
         public string ProjectName { get; set; } = string.Empty;
-        public decimal TotalHours { get; set; } 
-
+        public decimal TotalHours { get; set; }
     }
 }
