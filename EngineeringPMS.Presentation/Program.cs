@@ -16,6 +16,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using EngineeringPMS.Presentation.Filters;
 
 using System.Text;
 
@@ -27,10 +28,14 @@ namespace EngineeringPMS.Presentation
         {
             var builder = WebApplication.CreateBuilder(args);
 
-           
+
             // Add services to the container.
 
-            builder.Services.AddControllers();
+            builder.Services.AddControllers(options =>
+            {
+                options.Filters.AddService<AuditActionFilter>();
+            });
+            builder.Services.AddScoped<AuditActionFilter>();
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
             builder.Services.AddSwaggerGen(options =>
@@ -118,6 +123,7 @@ namespace EngineeringPMS.Presentation
                 options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
             });
 
+            
             // Build the application
             var app = builder.Build();
             // Middleware configuration

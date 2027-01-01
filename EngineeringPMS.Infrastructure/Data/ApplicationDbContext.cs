@@ -32,8 +32,8 @@ namespace EngineeringPMS.Infrastructure.Data
             {
                 throw new InvalidOperationException("Connection string 'DefaultConnection' is missing.");
             }
-            optionsBuilder.UseSqlServer(connectionString)
-            .LogTo(Console.WriteLine, LogLevel.Information);
+            optionsBuilder.UseSqlServer(connectionString);
+            
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
